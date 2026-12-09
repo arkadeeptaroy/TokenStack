@@ -1,6 +1,12 @@
 # Changelog
 
-## 2026-12-09 — ModelCompare
+## 2026-12-09 — TokenStack branding
+
+- Rebranded the interface, browser title, metadata, documentation and CSV exports as TokenStack.
+- Updated the product positioning around LLM intelligence, inference analytics and token economics.
+- Preserved benchmark data, calculations and all existing functionality.
+
+## 2026-12-09 — General model comparison dashboard
 
 - Rebuilt the dashboard around general-purpose language model comparison, replacing the historical translation evaluation.
 - Added dated, sourced intelligence, pricing, latency, speed, benchmark task and context metrics.

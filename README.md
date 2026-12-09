@@ -1,6 +1,10 @@
-# ModelCompare
+# TokenStack
 
-An independent, static dashboard for comparing general-purpose AI language models. Explore public benchmark results, API pricing, speed, context and local Ollama deployment.
+**LLM intelligence. Inference analytics. Token economics.**
+
+TokenStack is an independent, browser-based analytics dashboard for evaluating the LLM ecosystem across hosted APIs and local Ollama deployments. Benchmark intelligence, inspect inference trade-offs, model token expenditure and shortlist models for your workload.
+
+[Launch TokenStack](https://arkadeeptaroy.github.io/TokenStack/)
 
 ## Use the dashboard
 

@@ -33,6 +33,6 @@ $("chart-metric").addEventListener("change",()=>renderChart(visible()));
 $("reset").addEventListener("click",()=>{$("search").value="";["deployment","provider","weights"].forEach(id=>$(id).value="all");$("sort").value="score:desc";render();});
 $("clear").addEventListener("click",()=>{selected.clear();render();});
 ["requests","input-tokens","output-tokens","cost-scope"].forEach(id=>$(id).addEventListener(id==="cost-scope"?"change":"input",renderCost));
-$("export").addEventListener("click",()=>{const blob=new Blob(["\uFEFF",U.csv(visible())],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=el("a");a.href=url;a.download="model-comparison-"+updated+".csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+$("export").addEventListener("click",()=>{const blob=new Blob(["\uFEFF",U.csv(visible())],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=el("a");a.href=url;a.download="tokenstack-"+updated+".csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);});
 summary();renderLocal();render();
 })();
