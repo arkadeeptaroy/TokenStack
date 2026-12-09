@@ -1,27 +1,40 @@
-# AI Model Evaluation: SRT Translation
+# ModelCompare
 
-A static comparison dashboard for evaluating English-to-Hindi subtitle translation across AI model variants for educational content.
+An independent, static dashboard for comparing general-purpose AI language models. Explore public benchmark results, API pricing, speed, context and local Ollama deployment.
 
-## Dashboard
+## Use the dashboard
 
-- Model ranking and recorded suitability scores
-- Capability comparison across five evaluation dimensions
-- Reported character counts for a comparison cue
-- Original SRT excerpts and qualitative translation evidence
-- Model selection and estimated translation costs
+- Search and filter by model, provider, deployment and weight availability.
+- Sort the leaderboard or switch the performance chart metric.
+- Select up to four models for side-by-side comparison.
+- Estimate monthly API costs from request and token counts.
+- Inspect downloadable Ollama models and copy their run commands.
+- Export the current filtered view as CSV.
 
-The ranking, dimension scores, character counts and cost figures are from the recorded evaluation, not live provider metrics. Character count is not a characters-per-second measurement without a corresponding cue duration. Pacing scores are recorded assessment scores, not measured CPS.
-
-## Implementation
-
-`index.html` contains the dashboard and evaluation excerpts. `styles.css` extends the original visual theme. `app.js` handles navigation, keyboard-accessible tabs and charts. Numeric tables provide a fallback if Chart.js is unavailable.
-
-The dashboard uses Tailwind CSS and Chart.js and requires no backend or build step. Serve from a static host, including GitHub Pages.
+No backend, API key or build process is needed. Open `index.html` or serve the repository:
 
 ```sh
 python3 -m http.server 8000
 ```
 
+## Data
+
+Researched **9 December 2026**. `data.js` is an explicitly dated snapshot of public data, not a live feed. The hosted models are curated from [Artificial Analysis](https://artificialanalysis.ai/leaderboards/models); each row links to its original model detail. Prices are uncached USD per million tokens. Benchmark task cost and time are suite-specific averages, not ordinary chat cost or latency. Scores are published v5-series snapshots, with potentially different minor revisions and effort settings. Check linked sources for updated values.
+
+Local candidates: [Qwen4 35B A3B](https://registry.ollama.com/library/qwen4) and [Qwen3.8 27B](https://ollama.com/library/qwen3.8). Selected from reviewed downloadable workstation-sized options, not an exhaustive ranking. Their AA scores are hosted references (v5.0.2 and v5.0.1 respectively), not benchmarks of quantised local builds. No local throughput, latency or API rate is fabricated; N/A values are intentional. Download size is not RAM requirement.
+
+## Development
+
+`index.html`: accessible dashboard structure; `styles.css`: responsive dark interface; `data.js`: benchmark snapshot; `model-utils.js`: pure filtering, sorting, estimation and export logic; `app.js`: interface and rendering.
+
+Run the data and calculation tests with Node.js:
+
+```sh
+node --test tests/model-data.test.cjs
+```
+
+Refresh the model records, source URLs and snapshot date in `data.js` when newer comparable results are available. Also update the snapshot date labels in HTML and the methodology documentation.
+
 ## Licence
 
-All rights reserved. See [LICENSE](LICENSE).
+All rights reserved; see [LICENSE](LICENSE).

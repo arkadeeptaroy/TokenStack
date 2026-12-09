@@ -1,10 +1,11 @@
 # Changelog
 
-## Dashboard refinement
+## 2026-12-09 — ModelCompare
 
-- Preserved the recorded model ranking, numerical comparisons, subtitle excerpts and cost estimates.
-- Refined the original dark theme, navigation, chart sizing and responsive layout.
-- Removed redundant presentation copy and footer.
-- Distinguished pacing scores and character counts from measured CPS.
-- Added keyboard-operable tabs, visible focus states and accessible chart data tables.
-- Separated presentation styles and interaction logic from dashboard content.
+- Rebuilt the dashboard around general-purpose language model comparison, replacing the historical translation evaluation.
+- Added dated, sourced intelligence, pricing, latency, speed, benchmark task and context metrics.
+- Added deployment/provider/weights filters, sorting, bar charts, selection of up to four models, token cost estimation and CSV export.
+- Added two downloadable Ollama candidates, with package sizes, commands and clearly labelled hosted benchmark references.
+- Removed company and translation-specific branding from the active site and documentation.
+- Kept static GitHub Pages compatibility with no build pipeline or external JavaScript dependencies.
+- Added tests for data integrity, filters, sorting, pricing and CSV output.

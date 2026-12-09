@@ -1,0 +1,9 @@
+'use strict';
+(function(root){const utils=(function makeUtils(){
+ const isCloud=m=>m.mode==="Cloud API";
+ const estimatedCost=(m,requests,inTokens,outTokens)=>isCloud(m)&&Number.isFinite(m.input)&&Number.isFinite(m.output)?requests*(inTokens*m.input+outTokens*m.output)/1e6:null;
+ function filterModels(models,{query="",mode="all",provider="all",weights="all"}={}){const q=query.trim().toLowerCase();return models.filter(m=>(mode==="all"||m.mode===mode)&&(provider==="all"||m.provider===provider)&&(weights==="all"||m.weights===weights)&&(!q||[m.name,m.provider,m.effort,m.weights,m.tag||""].join(" ").toLowerCase().includes(q)));}
+ function sortModels(models,key="score",direction="desc"){return [...models].sort((a,b)=>{const x=a[key],y=b[key];if(x==null&&y==null)return a.name.localeCompare(b.name);if(x==null)return 1;if(y==null)return -1;const c=typeof x==="number"&&typeof y==="number"?x-y:String(x).localeCompare(String(y));return (direction==="asc"?c:-c)||a.name.localeCompare(b.name);});}
+ function csv(models){const cols=[["name","Model"],["provider","Provider"],["mode","Deployment"],["effort","Effort"],["score","AA index (hosted reference for local)"],["scoreVersion","AA version"],["input","Input USD/1M"],["output","Output USD/1M"],["task","USD per AA task"],["time","Minutes per AA task"],["latency","First answer seconds"],["speed","Output tok/s"],["context","Advertised context tokens"],["weights","Weights"],["download","Ollama download"],["tag","Ollama tag"],["source","Benchmark source"],["localSource","Ollama source"]];const cell=v=>'"'+String(v??"").replace(/"/g,'""')+'"';return [cols.map(c=>cell(c[1])).join(","),...models.map(m=>cols.map(c=>cell(m[c[0]])).join(","))].join("\r\n");}
+ return {isCloud,estimatedCost,filterModels,sortModels,csv};
+})();if(typeof module==='object'&&module.exports)module.exports=utils;else root.MODEL_UTILS=utils;})(globalThis);

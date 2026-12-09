@@ -1,128 +1,38 @@
+(function dashboard(){
 "use strict";
-(function () {
-  const menu = document.getElementById("menu-btn");
-  const nav = document.getElementById("nav-menu");
-  const links = Array.from(nav.querySelectorAll("a[href^='#']"));
-  const desktop = window.matchMedia("(min-width: 1100px)");
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  function setMenu(open) {
-    menu.setAttribute("aria-expanded", String(open));
-    menu.classList.toggle("menu-open", open);
-    nav.classList.toggle("active", open);
-  }
-  menu.addEventListener("click", () => setMenu(menu.getAttribute("aria-expanded") !== "true"));
-  document.addEventListener("click", event => {
-    if (!desktop.matches && !menu.contains(event.target) && !nav.contains(event.target)) setMenu(false);
-  });
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
-      setMenu(false);
-      menu.focus();
-    }
-  });
-  desktop.addEventListener("change", () => setMenu(false));
-  links.forEach(link => link.addEventListener("click", () => setMenu(false)));
-  const sections = links.map(link => document.querySelector(link.getAttribute("href"))).filter(Boolean);
-  let scheduled = false;
-  function updateNavigation() {
-    scheduled = false;
-    let current = "";
-    for (const section of sections) if (section.getBoundingClientRect().top <= 120) current = "#" + section.id;
-    for (const link of links) {
-      const active = link.getAttribute("href") === current;
-      link.classList.toggle("active-scroll", active);
-      if (active) link.setAttribute("aria-current", "location");
-      else link.removeAttribute("aria-current");
-    }
-  }
-  window.addEventListener("scroll", () => {
-    if (!scheduled) { scheduled = true; requestAnimationFrame(updateNavigation); }
-  }, {passive: true});
-  updateNavigation();
-
-  document.querySelectorAll("[role='tablist']").forEach(list => {
-    const tabs = Array.from(list.querySelectorAll("[role='tab']"));
-    function activate(tab, focus = false) {
-      for (const item of tabs) {
-        const selected = item === tab;
-        item.classList.toggle("active", selected);
-        item.setAttribute("aria-selected", String(selected));
-        item.tabIndex = selected ? 0 : -1;
-        const panel = document.getElementById(item.getAttribute("aria-controls"));
-        if (panel) {
-          panel.hidden = !selected;
-          panel.classList.toggle("active-panel", selected);
-        }
-      }
-      if (focus) tab.focus();
-    }
-    tabs.forEach((tab, index) => {
-      tab.addEventListener("click", () => activate(tab));
-      tab.addEventListener("keydown", event => {
-        let next;
-        if (event.key === "ArrowRight" || event.key === "ArrowDown") next = (index + 1) % tabs.length;
-        else if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = (index + tabs.length - 1) % tabs.length;
-        else if (event.key === "Home") next = 0;
-        else if (event.key === "End") next = tabs.length - 1;
-        else return;
-        event.preventDefault();
-        activate(tabs[next], true);
-      });
-    });
-    if (tabs.length) activate(tabs.find(tab => tab.getAttribute("aria-selected") === "true") || tabs[0]);
-  });
-
-  const radarData = [["Gemini 3",98,92,95,90,100],["GPT 5.5+",40,98,90,98,85],["GPT-4o",40,85,93,80,85],["Sarvam AI",80,95,80,95,95]];
-  const characterData = [["Set C (Gemini)",107],["Set G (Sarvam)",118],["Set F (GPT-4o)",119],["Set E (Minimax)",120],["Set B (GPT-5.5+)",125],["Set A (GPT 5.5 - Eng+Hin)",133],["Set D (Gemma)",152]];
-  function showFallback(canvasId, detailsId) {
-    document.getElementById(canvasId).parentElement.hidden = true;
-    document.getElementById(detailsId).open = true;
-  }
-  if (typeof Chart === "undefined") {
-    showFallback("radarChart", "radar-data");
-    showFallback("cpsBarChart", "count-data");
-    return;
-  }
-  Chart.defaults.color = "#A1A1A6";
-  Chart.defaults.font.family = "'Figtree', sans-serif";
-  Chart.defaults.borderColor = "rgba(255,255,255,.08)";
-  const palette = ["#0A84FF","#6EB8FF","#F5F5F7","#8b5cf6"];
-  try {
-    new Chart(document.getElementById("radarChart"), {
-      type: "radar",
-      data: {
-        labels: ["Pedagogy","Register","Pacing score","Grammar","Accuracy"],
-        datasets: radarData.map((row,i) => ({
-          label: row[0], data: row.slice(1), borderColor: palette[i],
-          pointBackgroundColor: palette[i], backgroundColor: palette[i] + "14",
-          borderWidth: 1.5, pointRadius: 3, borderDash: i > 1 ? [4,3] : []
-        }))
-      },
-      options: {
-        responsive: true, maintainAspectRatio: false, animation: reducedMotion ? false : {duration: 300},
-        scales: { r: { min: 0, max: 100, ticks: { display: false, stepSize: 25 },
-          angleLines: {color: "rgba(255,255,255,.12)"}, grid: {color: "rgba(255,255,255,.12)"},
-          pointLabels: {color: "#A1A1A6", font: {size: 11, weight: "600"}} } },
-        plugins: {legend: {position: "bottom", labels: {usePointStyle: true, color: "#F5F5F7", font: {size: 11}}}}
-      }
-    });
-  } catch (_) { showFallback("radarChart", "radar-data"); }
-  try {
-    const barColors = ["#0A84FF","#8b5cf6","#F5F5F7","#A1A1A6","#6EB8FF","#636366","#8E8E93"];
-    new Chart(document.getElementById("cpsBarChart"), {
-      type: "bar",
-      data: {
-        labels: characterData.map(row => row[0].replace("Set A (GPT 5.5 - Eng+Hin)", "Set A (GPT 5.5)")),
-        datasets: [{label: "Characters", data: characterData.map(row => row[1]),
-          backgroundColor: barColors, borderRadius: 4, barPercentage: 0.65}]
-      },
-      options: {indexAxis: "y", responsive: true, maintainAspectRatio: false,
-        animation: reducedMotion ? false : {duration: 300},
-        scales: {x: {beginAtZero: true, title: {display: true, text: "Characters"}},
-          y: {grid: {display: false}, ticks: {color: "#F5F5F7", font: {size: 11}}}},
-        plugins: {legend: {display: false}}
-      }
-    });
-  } catch (_) { showFallback("cpsBarChart", "count-data"); }
+const {models,updated}=globalThis.MODEL_DATA;
+const U=globalThis.MODEL_UTILS;
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined&&text!==null)n.textContent=String(text);if(cls)n.className=cls;return n;};
+const num=(n,d=0)=>n==null?"—":Number(n).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const usd=n=>n==null?"—":Number(n).toLocaleString("en-US",{style:"currency",currency:"USD",minimumFractionDigits:2,maximumFractionDigits:2});
+const context=n=>n==null?"—":n>=1e6?num(n/1e6,Number.isInteger(n/1e6)?0:2)+"M":num(n/1000)+"K";
+const cloud=models.filter(U.isCloud),local=models.filter(m=>!U.isCloud(m));
+const selected=new Set(["claude-fable-5-2","gpt-6-2-sol","qwen4-35b-a3b"]);
+const controls=["search","deployment","provider","weights","sort"];
+const metrics={score:{title:"AA intelligence index",description:"Higher is better · published v5-series scores; effort settings vary.",format:n=>num(n),dir:"desc"},task:{title:"Cost per AA benchmark task",description:"Lower is better · USD per Intelligence Index task, not a typical chat request.",format:usd,dir:"asc"},time:{title:"Time per AA benchmark task",description:"Lower is better · minutes for a weighted benchmark task.",format:n=>num(n,1)+" min",dir:"asc"},latency:{title:"Time to first answer token",description:"Lower is better · includes reasoning time.",format:n=>num(n,1)+" s",dir:"asc"},speed:{title:"Output speed",description:"Higher is better · reported end-to-end output tokens per second.",format:n=>num(n)+" t/s",dir:"desc"},input:{title:"API input price",description:"Lower is better · uncached USD per million input tokens.",format:usd,dir:"asc"},output:{title:"API output price",description:"Lower is better · USD per million output tokens.",format:usd,dir:"asc"}};
+function link(url,label){const a=el("a",label);a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a;}
+function addCell(row,value,cls,tag="td"){const c=el(tag,null,cls);if(value instanceof Node)c.append(value);else c.textContent=value??"—";row.append(c);return c;}
+function empty(target,message){target.replaceChildren(el("p",message,"empty"));}
+function summary(){const high=U.sortModels(cloud,"score","desc")[0],cheap=U.sortModels(cloud,"task","asc")[0],fast=U.sortModels(cloud,"speed","desc")[0];const items=[["Models tracked",String(models.length),cloud.length+" cloud · "+local.length+" local"],["Highest AA index",num(high.score),high.name],["Lowest benchmark cost",usd(cheap.task),cheap.name+" · per AA task"],["Highest output speed",num(fast.speed)+" t/s",fast.name+" · hosted"]];$("kpis").replaceChildren(...items.map(([key,val,detail])=>{const d=el("article",null,"kpi");d.append(el("div",key,"key"),el("div",val,"value"),el("div",detail,"detail"));return d;}));}
+function visible(){const [key,dir]=$("sort").value.split(":");return U.sortModels(U.filterModels(models,{query:$("search").value,mode:$("deployment").value,provider:$("provider").value,weights:$("weights").value}),key,dir);}
+function scoreNode(m){if(m.score==null)return el("span","—","na");const d=el("div");d.append(el("span",num(m.score),"score"));const tr=el("div",null,"score-track"),i=el("i");i.style.width=Math.max(0,Math.min(100,m.score))+"%";tr.append(i);d.append(tr);if(!U.isCloud(m))d.append(el("span",m.scoreVersion+" · ref.","model-meta"));return d;}
+function updateSelection(id,checked){if(checked){if(selected.size>=4)return;selected.add(id);}else selected.delete(id);render();}
+function renderTable(list){const tbody=$("rows");tbody.replaceChildren();$("result-count").textContent=list.length+" of "+models.length+" models";$("selection-count").textContent=selected.size+" / 4 selected";if(!list.length){const r=el("tr");const c=addCell(r,"No models match these filters.","empty");c.colSpan=12;tbody.append(r);return;}list.forEach(m=>{const r=el("tr");if(selected.has(m.id))r.className="selected";const check=el("input");check.type="checkbox";check.checked=selected.has(m.id);check.disabled=!check.checked&&selected.size>=4;check.setAttribute("aria-label","Compare "+m.name);check.addEventListener("change",()=>{updateSelection(m.id,check.checked);const next=Array.from(tbody.querySelectorAll("input")).find(x=>x.getAttribute("aria-label")==="Compare "+m.name);if(next&&!next.disabled)next.focus({preventScroll:true});});addCell(r,check);const model=el("div");model.append(el("span",m.name,"model-name"),el("span",m.provider+" · "+m.effort,"model-meta"));addCell(r,model);addCell(r,el("span",U.isCloud(m)?"Cloud API":"Ollama",U.isCloud(m)?"pill":"pill local"));addCell(r,scoreNode(m));[["input",usd],["output",usd],["task",usd],["time",n=>num(n,1)],["latency",n=>num(n,1)],["speed",num],["context",context]].forEach(([key,format])=>addCell(r,format(m[key]),m[key]==null?"na":undefined));const src=el("div");src.append(link(m.source,"AA ↗"));if(m.localSource){src.append(document.createTextNode(" · "),link(m.localSource,"Ollama ↗"));}addCell(r,src);tbody.append(r);});}
+function barChart(target,list,key,format){target.replaceChildren();if(!list.length){empty(target,"No comparable hosted models in this view.");return;}const max=Math.max(...list.map(m=>m[key]),0);list.forEach(m=>{const r=el("div",null,"bar-row");const label=el("span",m.name,"bar-label");const track=el("div",null,"bar-track");track.setAttribute("aria-hidden","true");const fill=el("div",null,"bar-fill");fill.style.width=(max?Math.max(0,m[key]/max*100):0)+"%";track.append(fill);r.append(label,track,el("span",format(m[key]),"bar-value"));target.append(r);});}
+function renderChart(list){const key=$("chart-metric").value,metric=metrics[key];$("chart-title").textContent=metric.title;$("chart-description").textContent=metric.description;barChart($("chart"),U.sortModels(list.filter(m=>U.isCloud(m)&&m[key]!=null),key,metric.dir),key,metric.format);}
+function renderCompare(){const chosen=models.filter(m=>selected.has(m.id));const table=$("comparison");table.replaceChildren();$("compare-note").textContent=chosen.length?"Green highlights the best displayed value among selected hosted models where comparable. Local metrics are not ranked against hosted metrics.":"Select models in the leaderboard to compare their published specifications.";if(!chosen.length){const body=el("tbody"),r=el("tr");addCell(r,"No models selected. Choose up to four models above.","empty");body.append(r);table.append(body);return;}const head=el("thead"),hr=el("tr");addCell(hr,"Metric",null,"th");chosen.forEach(m=>{const d=el("div");d.append(el("span",m.name,"compare-heading"),el("span",m.provider,"model-meta"));const b=el("button","Remove","remove");b.type="button";b.setAttribute("aria-label","Remove "+m.name);b.addEventListener("click",()=>updateSelection(m.id,false));d.append(b);addCell(hr,d,null,"th");});head.append(hr);table.append(head);const body=el("tbody");
+const fields=[["Deployment","mode"],["Weights","weights"],["Effort","effort"],["AA intelligence index","score",num,"desc"],["AA benchmark version","scoreVersion"],["Input / 1M tokens","input",usd,"asc"],["Output / 1M tokens","output",usd,"asc"],["Cost / benchmark task","task",usd,"asc"],["Minutes / benchmark task","time",n=>num(n,1),"asc"],["First answer latency (s)","latency",n=>num(n,1),"asc"],["Output (tok/s)","speed",num,"desc"],["Advertised context","context",context],["Ollama download","download"],["Ollama tag","tag"]];
+fields.forEach(([label,key,format,dir])=>{const r=el("tr");addCell(r,label,null,"th").scope="row";const candidates=chosen.filter(m=>U.isCloud(m)&&typeof m[key]==="number").map(m=>m[key]);const best=dir&&candidates.length>1?(dir==="asc"?Math.min(...candidates):Math.max(...candidates)):null;chosen.forEach(m=>{let v=m[key];const text=v==null?"—":format?format(v):v;addCell(r,text,v==null?"na":best!==null&&U.isCloud(m)&&v===best?"best":undefined);});body.append(r);});const sourceRow=el("tr");addCell(sourceRow,"Sources",null,"th").scope="row";chosen.forEach(m=>{const d=el("div");d.append(link(m.source,"AA data ↗"));if(m.localSource)d.append(document.createTextNode(" · "),link(m.localSource,"Ollama ↗"));addCell(sourceRow,d);});body.append(sourceRow);table.append(body);}
+function renderCost(){const a=["requests","input-tokens","output-tokens"].map(id=>$(id).valueAsNumber);if(a.some(x=>!Number.isFinite(x)||x<0||!Number.isSafeInteger(x))){$("workload-summary").textContent="Enter non-negative whole numbers for each field.";empty($("cost-chart"),"Invalid workload.");return;}const [requests,input,output]=a;if(!Number.isSafeInteger(requests*input)||!Number.isSafeInteger(requests*output)){$("workload-summary").textContent="Workload is too large. Reduce the values.";empty($("cost-chart"),"Invalid workload.");return;}$("workload-summary").textContent=num(requests*input)+" input + "+num(requests*output)+" output tokens / month";const pool=$("cost-scope").value==="selected"?cloud.filter(m=>selected.has(m.id)):cloud;const list=pool.map(m=>({...m,cost:U.estimatedCost(m,requests,input,output)})).filter(m=>Number.isFinite(m.cost));barChart($("cost-chart"),U.sortModels(list,"cost","asc"),"cost",usd);}
+function renderLocal(){const cards=$("local-cards");cards.replaceChildren();local.forEach(m=>{const card=el("article",null,"panel local-card"),top=el("div",null,"local-top");top.append(el("span",m.provider+" · open weights","pill local"),el("span","Local inference","model-meta"));const h=el("h3",m.name);const specs=el("div",null,"local-specs");[["Download",m.download],["Max context",context(m.context)],["AA reference",num(m.score)+" · "+m.scoreVersion]].forEach(([k,v])=>{const d=el("div");d.append(el("span",k),el("strong",v));specs.append(d);});const command=el("div",null,"command"),code=el("code","ollama run "+m.tag),copy=el("button","Copy","button secondary compact");copy.type="button";copy.setAttribute("aria-label","Copy command for "+m.name);copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(code.textContent);copy.textContent="Copied";setTimeout(()=>{copy.textContent="Copy";},1600);}catch(e){const range=document.createRange();range.selectNodeContents(code);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);copy.textContent="Selected";}});command.append(code,copy);const links=el("div",null,"local-links");links.append(link(m.localSource,"Ollama model ↗"),link(m.source,"Benchmark ↗"));card.append(top,h,el("p",m.note),specs,command,links);cards.append(card);});}
+function render(){const list=visible();renderTable(list);renderChart(list);renderCompare();renderCost();}
+Array.from(new Set(models.map(m=>m.provider))).sort().forEach(p=>$("provider").append(el("option",p)));
+controls.forEach(id=>$(id).addEventListener(id==="search"?"input":"change",render));
+$("chart-metric").addEventListener("change",()=>renderChart(visible()));
+$("reset").addEventListener("click",()=>{$("search").value="";["deployment","provider","weights"].forEach(id=>$(id).value="all");$("sort").value="score:desc";render();});
+$("clear").addEventListener("click",()=>{selected.clear();render();});
+["requests","input-tokens","output-tokens","cost-scope"].forEach(id=>$(id).addEventListener(id==="cost-scope"?"change":"input",renderCost));
+$("export").addEventListener("click",()=>{const blob=new Blob(["\uFEFF",U.csv(visible())],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=el("a");a.href=url;a.download="model-comparison-"+updated+".csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+summary();renderLocal();render();
 })();
