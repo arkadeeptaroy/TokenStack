@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-09 — SRT evaluation workspace
+
+- Restored all seven recorded subtitle evaluations, capability measurements, original excerpt sets and qualitative evidence.
+- Restored the original three-model April translation cost comparison and added an INR calculator per SRT, video minute and batch.
+- Made SRT evaluation the default view; retained the general model registry and local candidates as separate views.
+- Removed promotional hero copy, eyebrow headings, KPI card grid, gradients, decorative panels and standalone sources/methodology section.
+- Preserved per-model reference links and clear historical/general benchmark distinctions.
+
 ## 2026-12-09 — TokenStack branding
 
 - Rebranded the interface, browser title, metadata, documentation and CSV exports as TokenStack.

@@ -1,44 +1,23 @@
 # TokenStack
 
-**LLM intelligence. Inference analytics. Token economics.**
+An English-to-Hindi SRT translation evaluation and LLM comparison dashboard. Built to assess subtitle quality for Interactive Learning Modules and estimate translation-unit costs.
 
-TokenStack is an independent, browser-based analytics dashboard for evaluating the LLM ecosystem across hosted APIs and local Ollama deployments. Benchmark intelligence, inspect inference trade-offs, model token expenditure and shortlist models for your workload.
+- **SRT evaluation:** original seven evaluated variants, recorded suitability scores, capability dimensions, cue character counts, original subtitle excerpts and qualitative review.
+- **Translation costs:** original April 2026 cost comparison (30-minute SRT, 13,000 input and 15,500 output tokens, ₹94.88/USD), plus an editable INR estimator using the existing 9 December model-price snapshot. Historical costs are not current prices. Token counts and duration are independent assumptions.
+- **Model comparison:** sortable, searchable general benchmark registry, side-by-side comparison, performance charts and CSV export. General intelligence scores are not translation suitability scores.
+- **Ollama:** two local candidates, package sizes, run commands and hosted reference benchmarks. These candidates have not been evaluated on the original SRT task.
 
 [Launch TokenStack](https://arkadeeptaroy.github.io/TokenStack/)
 
-## Use the dashboard
+## Development
 
-- Search and filter by model, provider, deployment and weight availability.
-- Sort the leaderboard or switch the performance chart metric.
-- Select up to four models for side-by-side comparison.
-- Estimate monthly API costs from request and token counts.
-- Inspect downloadable Ollama models and copy their run commands.
-- Export the current filtered view as CSV.
-
-No backend, API key or build process is needed. Open `index.html` or serve the repository:
+No backend or build process. Serve the static files:
 
 ```sh
 python3 -m http.server 8000
+node --test tests/*.test.cjs
 ```
 
-## Data
-
-Researched **9 December 2026**. `data.js` is an explicitly dated snapshot of public data, not a live feed. The hosted models are curated from [Artificial Analysis](https://artificialanalysis.ai/leaderboards/models); each row links to its original model detail. Prices are uncached USD per million tokens. Benchmark task cost and time are suite-specific averages, not ordinary chat cost or latency. Scores are published v5-series snapshots, with potentially different minor revisions and effort settings. Check linked sources for updated values.
-
-Local candidates: [Qwen4 35B A3B](https://registry.ollama.com/library/qwen4) and [Qwen3.8 27B](https://ollama.com/library/qwen3.8). Selected from reviewed downloadable workstation-sized options, not an exhaustive ranking. Their AA scores are hosted references (v5.0.2 and v5.0.1 respectively), not benchmarks of quantised local builds. No local throughput, latency or API rate is fabricated; N/A values are intentional. Download size is not RAM requirement.
-
-## Development
-
-`index.html`: accessible dashboard structure; `styles.css`: responsive dark interface; `data.js`: benchmark snapshot; `model-utils.js`: pure filtering, sorting, estimation and export logic; `app.js`: interface and rendering.
-
-Run the data and calculation tests with Node.js:
-
-```sh
-node --test tests/model-data.test.cjs
-```
-
-Refresh the model records, source URLs and snapshot date in `data.js` when newer comparable results are available. Also update the snapshot date labels in HTML and the methodology documentation.
-
-## Licence
+`translation.js` preserves the recorded evaluation and historical costing assumptions and provides the SRT cost formula. `data.js` is the existing dated general model snapshot, not a live data feed; model rows retain links to their original references. `model-utils.js` contains general comparison utilities.
 
 All rights reserved; see [LICENSE](LICENSE).
